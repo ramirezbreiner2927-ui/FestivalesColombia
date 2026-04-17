@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Festivales de Colombia</title>
+    <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 24px;
+        }
+        #chart {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            max-width: 950px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        #loader {
+            text-align: center;
+            color: #555;
+            padding: 40px;
+            font-size: 1.1rem;
+        }
+        footer {
+            text-align: center;
+            margin-top: auto;
+            padding-top: 32px;
+            padding-bottom: 12px;
+            color: #777;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🎉 Ferias y Festivales Tradicionales de Colombia</h1>
+
+<div id="chart">
+    <div id="loader">Cargando datos...</div>
+</div>
+
+<footer>Realizado por <strong>Breiner Ramirez</strong></footer>
+
+<script>
+    const MESES_ORDEN = [
+        'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio',
+        'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'
+    ];
+
+    fetch('https://api-colombia.com/api/v1/TraditionalFairAndFestival')
+        .then(res => res.json())
+        .then(data => {
+            // Contar festivales por mes usando el campo "month"
+            const conteo = {};
+            data.forEach(f => {
+                const mes = (f.month || '').trim();
+                if (mes) conteo[mes] = (conteo[mes] || 0) + 1;
+            });
+
+            // Ordenar por calendario
+            const meses    = MESES_ORDEN.filter(m => conteo[m]);
+            const cantidades = meses.map(m => conteo[m]);
+
+            document.getElementById('loader').style.display = 'none';
+
+            Plotly.newPlot('chart', [{
+                type: 'bar',
+                x: meses,
+                y: cantidades,
+                marker: { color: '#3c7be7' },
+                hovertemplate: '<b>%{x}</b><br>Festivales: %{y}<extra></extra>'
+            }], {
+                title: 'Festivales por Mes',
+                xaxis: { title: 'Mes' },
+                yaxis: { title: 'Cantidad' }
+            }, { responsive: true, displayModeBar: false });
+        })
+        .catch(() => {
+            document.getElementById('loader').textContent = 'Error al cargar los datos.';
+        });
+</script>
+
+</body>
+</html>
